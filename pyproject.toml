@@ -1,0 +1,44 @@
+
+[project]
+name = "meshgraphnet-impact"
+version = "0.1.0"
+description = "MeshGraphNet for 3D impact simulations"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.4.6",
+    "pyvista>=0.49.3",
+    "pyyaml>=6.0.4",
+    "scipy>=1.17.1",
+    "torch>=2.10,<2.12",
+    "tqdm>=4.70.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/meshgraphnet_impact"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+
+[dependency-groups]
+dev = [
+    "hatchling>=1.33.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

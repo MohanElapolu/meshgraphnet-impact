@@ -1,0 +1,31 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment variables and credentials
+.env
+.env.*
+*.jsonl
+*credentials*.json
+*service-account*.json
+
+# Training datasets and outputs
+outputs/cache/
+outputs/*.pt
+outputs/*.npz
+outputs/*.csv
+
+# Local data
+dataset/
+data/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# System files
+.DS_Store
+Thumbs.db
