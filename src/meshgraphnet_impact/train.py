@@ -74,6 +74,12 @@ def run_epoch(
                     edges,
                 )
 
+            # Hard constraint: stationary rod.
+            rod_mask = body.squeeze(-1) == 1
+            prediction = prediction.masked_fill(
+                rod_mask.unsqueeze(-1), 0.0
+            )
+
             # Calculate loss in FP32 for stability.
             loss = masked_mse_loss(
                 prediction.float(),

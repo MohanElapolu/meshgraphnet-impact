@@ -18,10 +18,12 @@ class ImpactDataset(Dataset):
         split: str,
         splits_path: Path = Path("outputs/splits.json"),
         cache_dir: Path = Path("outputs/cache"),
+        contact_cache_dir: Path = Path("outputs/contact_cache"),
         normalization_path: Path = Path("outputs/normalization.npz"),
     ) -> None:
         self.root = Path(root)
         self.cache_dir = Path(cache_dir)
+        self.contact_cache_dir = Path(contact_cache_dir)
         self.contact_radius = 2.0
         self.max_contact_neighbors = 8
 
@@ -83,15 +85,31 @@ class ImpactDataset(Dataset):
                 for key in data.files
             }
 
+    @lru_cache(maxsize=2)
+    def _load_contact_case(self, name: str) -> dict:
+        cache_path = self.contact_cache_dir / f"{name}.npz"
+
+        with np.load(cache_path) as data:
+            return {
+                key: data[key].copy()
+                for key in data.files
+            }
+
+
+        def _normalize(self, values, key):
+            mean = self.stats[f"{key}_mean"]
+            std = self.stats[f"{key}_std"]
+
+            return ((values - mean) / std).astype(np.float32)
+
+    def __len__(self) -> int:
+        return len(self.samples)
 
     def _normalize(self, values, key):
         mean = self.stats[f"{key}_mean"]
         std = self.stats[f"{key}_std"]
 
         return ((values - mean) / std).astype(np.float32)
-
-    def __len__(self) -> int:
-        return len(self.samples)
 
 
     def __getitem__(self, index: int) -> dict:
@@ -142,15 +160,23 @@ class ImpactDataset(Dataset):
         mesh_edge_features = data["edge_features"]
 
         # Dynamic contact edges at timestep t.
-        contact_edge_index, contact_edge_features = (
-            build_contact_edges(
-                points=points,
-                displacement=u,
-                contact_mask=data["contact_mask"],
-                radius=self.contact_radius,
-                max_neighbors=self.max_contact_neighbors,
-            )
-        )
+        # Load precomputed contact edges for timestep t.
+        contact_cache_path = self.contact_cache_dir / f"{name}.npz"
+
+        contact_data = self._load_contact_case(name)
+
+        offsets = contact_data["contact_edge_offsets"]
+
+        start = offsets[t]
+        end = offsets[t + 1]
+
+        contact_edge_index = contact_data[
+            "contact_edge_index"
+        ][:, start:end]
+
+        contact_edge_features = contact_data[
+            "contact_edge_features"
+        ][start:end]
 
         edge_index = np.concatenate(
             [mesh_edge_index, contact_edge_index],
