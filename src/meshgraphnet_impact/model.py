@@ -97,7 +97,7 @@ class MessagePassingBlock(nn.Module):
 class MeshGraphNet(nn.Module):
     def __init__(
         self,
-        node_input_dim: int = 19,
+        node_input_dim: int = 33,
         edge_input_dim: int = 4,
         hidden_dim: int = 128,
         message_passing_steps: int = 10,
